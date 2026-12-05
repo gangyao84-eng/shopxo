@@ -20,6 +20,10 @@ jobs:
           php -l app/service/UserService.php
           php -l app/index/controller/Common.php
           php -l app/api/controller/Common.php
+          php -l app/service/PaymentService.php
+          php -l app/service/BuyService.php
+          php -l app/service/OrderService.php
+          php -l extend/payment/CashPayment.php
           php -l tests/partner_access_policy.php
       - name: Policy tests
         run: php tests/partner_access_policy.php

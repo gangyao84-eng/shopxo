@@ -181,9 +181,9 @@ class OrderService
         {
             $payment = PaymentService::PaymentData(['where'=>['id'=>$payment_id]]);
         }
-        if(empty($payment))
+        if(empty($payment) || (PartnerAccessService::Enabled() && !PartnerAccessService::IsTransferPayment($payment)))
         {
-            return DataReturn(MyLang('payment_method_error_tips'), -1);
+            return DataReturn('请选择已启用的对公转账方式。', -1);
         }
 
         // 更新订单支付方式信息
@@ -686,6 +686,12 @@ class OrderService
         if($pay_data['data']['pay_log_data']['status'] == 1)
         {
             return DataReturn(MyLang('operate_success'), 0);
+        }
+
+        if(PartnerAccessService::Enabled())
+        {
+            // Customer action cannot mark an order paid or advance it to dispatch.
+            return DataReturn('等待财务人工核对银行到账。', -8888);
         }
 
         // 启动事务

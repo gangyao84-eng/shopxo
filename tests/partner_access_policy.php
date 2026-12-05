@@ -29,4 +29,10 @@ foreach (['partner_company','partner_contact','partner_region','partner_phone'] 
 $bad = $valid; $bad['partner_company'] = '<script>';
 if (Policy::RegistrationProfile($bad) !== null) throw new RuntimeException('markup');
 if (!Policy::IsPublicAction('Agreement','Index')) throw new RuntimeException('agreement');
+$payment = ['payment'=>'CashPayment','is_enable'=>1,'is_open_user'=>1];
+if (!Policy::IsTransferPayment($payment)) throw new RuntimeException('transfer');
+foreach (['payment'=>'ChargePayment','is_enable'=>0,'is_open_user'=>0] as $key=>$value) {
+    $bad = $payment; $bad[$key] = $value;
+    if (Policy::IsTransferPayment($bad)) throw new RuntimeException('invalid payment '.$key);
+}
 echo "Partner policy cases passed\n";

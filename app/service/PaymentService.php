@@ -335,7 +335,8 @@ class PaymentService
             foreach($res as $v)
             {
                 // 根据终端类型筛选
-                if(in_array(APPLICATION_CLIENT_TYPE, $v['apply_terminal']))
+                if((!PartnerAccessService::Enabled() || PartnerAccessService::IsTransferPayment($v))
+                    && in_array(APPLICATION_CLIENT_TYPE, (array)$v['apply_terminal']))
                 {
                     unset($v['config'], $v['element'], $v['apply_terminal'], $v['author'], $v['author_url'], $v['is_open_user'], $v['is_enable']);
                     $data[] = $v;
@@ -352,6 +353,14 @@ class PaymentService
             'data'          => &$data,
         ]);
 
+        if(PartnerAccessService::Enabled())
+        {
+            $data = array_values(array_filter($data, static function($v) {
+                return ($v['payment'] ?? '') === 'CashPayment';
+            }));
+            foreach($data as &$item) { $item['name'] = '对公转账'; }
+            unset($item);
+        }
         return $data;
     }
 

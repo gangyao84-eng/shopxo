@@ -35,6 +35,13 @@ final class PartnerAccessService
         return $result;
     }
 
+    public static function IsTransferPayment($payment): bool
+    {
+        return is_array($payment) && ($payment['payment'] ?? '') === 'CashPayment'
+            && (int)($payment['is_enable'] ?? 0) === 1
+            && (int)($payment['is_open_user'] ?? 0) === 1;
+    }
+
     public static function IsPublicAction(string $controller, string $action): bool
     {
         if (strtolower($controller) === 'agreement' && strtolower($action) === 'index') return true;
