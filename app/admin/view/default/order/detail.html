@@ -63,7 +63,7 @@
                     <strong>银行转账回单</strong>
                     {{if !empty($yian_receipt_exists)}}
                         <a class="am-btn am-btn-primary am-btn-xs" href="{{:MyUrl('admin/order/detail',['id'=>$data['id'],'yian_receipt_download'=>1])}}">下载回单</a>
-                        <p>回单仅供核对，必须确认银行实际到账后再执行订单收款。</p>
+                        <p>此为最新回单；历史版本保存在私有目录。必须确认银行实际到账后再执行订单收款。</p>
                     {{else /}}<p>尚未提交回单</p>{{/if}}
                 </div>
             {{/if}}

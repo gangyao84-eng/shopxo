@@ -82,6 +82,12 @@ final class PartnerAccessService
             return;
         }
         header('Cache-Control: private, no-store');
+        // Do not expose development, cashier or admin dispatch endpoints to partners.
+        if (in_array(strtolower($controller), ['dev','devtest','admin','cashier','design','layout'], true)) {
+            http_response_code(403);
+            header('Content-Type: application/json; charset=utf-8');
+            exit(json_encode(DataReturn('该入口不对服务商开放。', -1000), JSON_UNESCAPED_UNICODE));
+        }
         if (self::IsPublicAction($controller, $action)) {
             return;
         }

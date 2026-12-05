@@ -1,3 +1,15 @@
+# 翌安智能服务商订购平台（V1.0 RC）
+
+基于 ShopXO MIT 开源商城的服务商闭环订购改造。当前开发分支为候选版，尚未完成真实业务全流程验收，不是生产发布版。
+
+- [部署文档](docs/yian-deploy.md)
+- [开发说明](docs/yian-partner-v1.md)
+- [上线验收清单](docs/yian-release-checklist.md)
+
+以下保留原始 ShopXO 项目说明及署名。
+
+---
+
 <p align="center">
 <img src="https://shopxoserver.oss-cn-beijing.aliyuncs.com/demo/system/logo.jpg" width="360" />
 </p>

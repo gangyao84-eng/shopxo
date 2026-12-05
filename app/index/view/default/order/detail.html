@@ -43,15 +43,16 @@
                         {{if !empty($yian_receipt_exists)}}
                             <p>已提交回单，请等待财务核对实际到账。</p>
                             <a href="{{:MyUrl('index/order/detail',['id'=>$data['id'],'yian_receipt_download'=>1])}}">下载已提交回单</a>
-                        {{elseif !empty($yian_receipt_allowed) /}}
+                        {{/if}}
+                        {{if !empty($yian_receipt_allowed)}}
                             <form method="post" enctype="multipart/form-data" action="{{:MyUrl('index/order/detail',['id'=>$data['id']])}}">
                                 <input type="hidden" name="yian_receipt_upload" value="1" />
                                 <input type="hidden" name="yian_receipt_token" value="{{$yian_receipt_token}}" />
                                 <input type="file" name="yian_receipt" accept=".pdf,.jpg,.jpeg,.png" required />
-                                <p class="am-text-xs">限5MB，仅可提交一次。上传不代表付款成功；如需更换请联系财务。</p>
+                                <p class="am-text-xs">限5MB，待付款时最多提交5次。新回单替代当前版本，历史版本保留。上传不代表付款成功。</p>
                                 <button class="am-btn am-btn-primary am-radius" type="submit">提交转账回单</button>
                             </form>
-                        {{else /}}
+                        {{elseif empty($yian_receipt_exists) /}}
                             <p>当前订单状态不支持上传回单。</p>
                         {{/if}}
                     </div>

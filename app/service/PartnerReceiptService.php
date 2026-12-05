@@ -72,8 +72,24 @@ final class PartnerReceiptService
         if ($tmp === false) throw new \RuntimeException('回单存储不可用。');
         try {
             if (!move_uploaded_file($file['tmp_name'],$tmp) || !chmod($tmp,0600)) throw new \RuntimeException('回单保存失败。');
-            // Atomic create without replacing a prior submission, including concurrent uploads.
-            if (!@link($tmp,$path)) throw new \RuntimeException('已有回单或保存失败，请联系财务。');
+            // Preserve earlier receipts in a bounded history, serializing concurrent replacements.
+            $lock = fopen($path.'.lock','c');
+            if (!$lock) throw new \RuntimeException('回单锁定失败。');
+            try {
+                if (!flock($lock, LOCK_EX)) throw new \RuntimeException('回单锁定失败。');
+                $fresh = Db::name('Order')->where(['id'=>$orderId,'user_id'=>$userId])->find();
+                if (!$fresh || !self::MayUpload($fresh,$userId)) throw new \RuntimeException('订单状态已改变。');
+                if (is_file($path)) {
+                    $history = glob($path.'.history-*') ?: [];
+                    if (count($history) >= 4) throw new \RuntimeException('已达到更换次数上限，请联系财务。');
+                    $archive = $path.'.history-'.bin2hex(random_bytes(8));
+                    if (!link($path,$archive)) throw new \RuntimeException('历史回单保存失败。');
+                }
+                if (!rename($tmp,$path)) throw new \RuntimeException('回单保存失败。');
+            } finally {
+                flock($lock,LOCK_UN);
+                fclose($lock);
+            }
         } finally {
             if (is_file($tmp)) @unlink($tmp);
         }
