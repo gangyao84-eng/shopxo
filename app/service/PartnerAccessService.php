@@ -13,8 +13,31 @@ final class PartnerAccessService
         return getenv('YIAN_PARTNER_MODE') !== '0';
     }
 
+    /**
+     * Existing columns: nickname=company, address=contact, province=region.
+     * Phone is stored in county to avoid treating an unverified contact as a login credential.
+     */
+    public static function RegistrationProfile(array $params): ?array
+    {
+        $map = ['partner_company'=>'nickname', 'partner_contact'=>'address',
+            'partner_region'=>'province', 'partner_phone'=>'county'];
+        $result = [];
+        foreach ($map as $key => $column) {
+            if (!isset($params[$key]) || !is_string($params[$key])) return null;
+            $value = trim($params[$key]);
+            if ($key === 'partner_phone') {
+                if (!preg_match('/\A[0-9+() -]{7,25}\z/D', $value) || strlen(preg_replace('/[^0-9]/', '', $value)) < 7) return null;
+            } elseif (!preg_match('/\A[\p{L}\p{N} ·（）()&.\-]{1,30}\z/uD', $value)) {
+                return null;
+            }
+            $result[$column] = $value;
+        }
+        return $result;
+    }
+
     public static function IsPublicAction(string $controller, string $action): bool
     {
+        if (strtolower($controller) === 'agreement' && strtolower($action) === 'index') return true;
         return strtolower($controller) === 'user' && in_array(strtolower($action), [
             'logininfo', 'modallogininfo', 'reginfo', 'forgetpwdinfo',
             'login', 'reg', 'forgetpwd', 'userverifyentry',

@@ -1544,7 +1544,7 @@ class UserService
      */
     private static function LoginVerifyAutoRegister($params = [])
     {
-        if(MyC('home_user_login_verify_auto_register', 0, true) != 1)
+        if(PartnerAccessService::Enabled() || MyC('home_user_login_verify_auto_register', 0, true) != 1)
         {
             return DataReturn(MyLang('common_service.user.login_verify_auto_register_close_tips'), -3);
         }
@@ -1710,6 +1710,22 @@ class UserService
             if(!$obj->CheckCorrect($params['verify']))
             {
                 return DataReturn(MyLang('verify_code_error_tips'), -11);
+            }
+        }
+
+        // Partner onboarding: reuse existing profile columns, without schema migration.
+        if(PartnerAccessService::Enabled())
+        {
+            $profile = PartnerAccessService::RegistrationProfile($params);
+            if($profile === null)
+            {
+                return DataReturn('请填写企业名称、联系人、联系电话和所在地区（请使用普通文字）。', -1);
+            }
+            $data = array_merge($data, $profile);
+            // Prevent UserBaseHandle from overriding the reviewed registration values.
+            foreach(['nickname', 'province', 'city', 'county', 'avatar', 'gender'] as $key)
+            {
+                unset($params[$key]);
             }
         }
 

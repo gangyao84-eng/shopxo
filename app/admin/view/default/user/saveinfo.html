@@ -33,7 +33,7 @@
                 <input type="text" name="username" class="am-radius" placeholder="{{:MyLang('common_service.user.form_item_username_message')}}" data-validation-message="{{:MyLang('common_service.user.form_item_username_message')}}" value="{{if !empty($data['username'])}}{{$data.username}}{{/if}}" />
             </div>
             <div class="am-form-group">
-                <label>{{:MyLang('common_service.user.form_item_nickname')}}</label>
+                <label>{{if \app\service\PartnerAccessService::Enabled()}}企业名称{{else /}}{{:MyLang('common_service.user.form_item_nickname')}}{{/if}}</label>
                 <input type="text" name="nickname" class="am-radius" placeholder="{{:MyLang('common_service.user.form_item_nickname_message')}}" data-validation-message="{{:MyLang('common_service.user.form_item_nickname_message')}}" value="{{if !empty($data['nickname'])}}{{$data.nickname}}{{/if}}" />
             </div>
             <div class="am-form-group">
@@ -45,7 +45,7 @@
                 <input type="email" name="email" class="am-radius" placeholder="{{:MyLang('common_service.user.form_item_email')}}" data-validation-message="{{:MyLang('common_service.user.form_item_email_message')}}" value="{{if !empty($data['email'])}}{{$data.email}}{{/if}}" />
             </div>
             <div class="am-form-group">
-                <label>{{:MyLang('common_service.user.form_item_province')}}</label>
+                <label>{{if \app\service\PartnerAccessService::Enabled()}}所在地区{{else /}}{{:MyLang('common_service.user.form_item_province')}}{{/if}}</label>
                 <input type="text" placeholder="{{:MyLang('common_service.user.form_item_province')}}" name="province" data-validation-message="{{:MyLang('common_service.user.form_item_province_message')}}" class="am-radius" value="{{if !empty($data['province'])}}{{$data.province}}{{/if}}" />
             </div>
             <div class="am-form-group">
@@ -53,11 +53,11 @@
                 <input type="text" placeholder="{{:MyLang('common_service.user.form_item_city')}}" name="city" data-validation-message="{{:MyLang('common_service.user.form_item_city_message')}}" class="am-radius" value="{{if !empty($data['city'])}}{{$data.city}}{{/if}}" />
             </div>
             <div class="am-form-group">
-                <label>{{:MyLang('common_service.user.form_item_county')}}</label>
+                <label>{{if \app\service\PartnerAccessService::Enabled()}}联系电话（人工核实）{{else /}}{{:MyLang('common_service.user.form_item_county')}}{{/if}}</label>
                 <input type="text" placeholder="{{:MyLang('common_service.user.form_item_county')}}" name="county" data-validation-message="{{:MyLang('common_service.user.form_item_county_message')}}" class="am-radius" value="{{if !empty($data['county'])}}{{$data.county}}{{/if}}" />
             </div>
             <div class="am-form-group">
-                <label>{{:MyLang('common_service.user.form_item_address')}}</label>
+                <label>{{if \app\service\PartnerAccessService::Enabled()}}联系人{{else /}}{{:MyLang('common_service.user.form_item_address')}}{{/if}}</label>
                 <input type="text" placeholder="{{:MyLang('common_service.user.form_item_address')}}" name="address" data-validation-message="{{:MyLang('common_service.user.form_item_address_message')}}" class="am-radius" value="{{if !empty($data['address'])}}{{$data.address}}{{/if}}" />
             </div>
             <div class="am-form-group">

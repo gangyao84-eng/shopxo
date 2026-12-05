@@ -832,7 +832,7 @@
                 <div class="order-extra am-radius am-padding-bottom-xs">
                     <h3>{{:MyLang('buy.user_message_title')}}</h3>
                     <div class="am-margin-top-sm">
-                        <textarea type="text" class="memo-input" placeholder="{{:MyLang('buy.user_message_placeholder')}}" maxlength="230"></textarea>
+                        <textarea type="text" class="memo-input" placeholder="{{if \app\service\PartnerAccessService::Enabled()}}请填写学校名称、项目名称及其他订货要求{{else /}}{{:MyLang('buy.user_message_placeholder')}}{{/if}}" maxlength="230"></textarea>
                     </div>
                 </div>
 
