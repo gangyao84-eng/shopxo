@@ -64,6 +64,18 @@ class Order extends Base
      */
     public function Detail()
     {
+        if(\app\service\PartnerAccessService::Enabled() && !empty($this->admin['id']) && !empty($this->data_detail))
+        {
+            $order = $this->data_detail;
+            $oid = (int)$order['id'];
+            $uid = (int)$order['user_id'];
+            $receipt = \app\service\PartnerReceiptService::class;
+            if(($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && isset($_GET['yian_receipt_download']))
+            {
+                $receipt::Download($oid,$uid);
+            }
+            MyViewAssign('yian_receipt_exists',$receipt::Exists($oid,$uid));
+        }
         return MyView();
     }
 

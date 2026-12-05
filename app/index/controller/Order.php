@@ -81,6 +81,37 @@ class Order extends Center
             return MyView('public/tips_error', ['msg'=>MyLang('no_data')]);
         }
 
+        // Receipt actions use the existing authenticated order-detail route.
+        if(\app\service\PartnerAccessService::Enabled())
+        {
+            $order = $this->data_detail;
+            $uid = (int)$this->user['id'];
+            if((int)($order['user_id'] ?? 0) !== $uid)
+            {
+                return MyView('public/tips_error', ['msg'=>MyLang('no_data')]);
+            }
+            $oid = (int)$order['id'];
+            $receipt = \app\service\PartnerReceiptService::class;
+            if(($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['yian_receipt_upload']))
+            {
+                try {
+                    $receipt::Upload($oid,$uid,$_POST['yian_receipt_token'] ?? null,$_FILES['yian_receipt'] ?? null);
+                } catch(\RuntimeException $e) {
+                    return MyView('public/tips_error', ['msg'=>$e->getMessage()]);
+                }
+                return MyRedirect(MyUrl('index/order/detail',['id'=>$oid]));
+            }
+            if(($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && isset($_GET['yian_receipt_download']))
+            {
+                $receipt::Download($oid,$uid);
+            }
+            MyViewAssign([
+                'yian_receipt_exists'=>$receipt::Exists($oid,$uid),
+                'yian_receipt_allowed'=>$receipt::MayUpload($order,$uid),
+                'yian_receipt_token'=>$receipt::Token($uid),
+            ]);
+        }
+
         // 模板数据
         $assign = [
             'data'                 => $this->data_detail,

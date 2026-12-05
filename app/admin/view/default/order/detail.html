@@ -58,6 +58,15 @@
         <!-- 父级内容 -->
         <div class="item am-active" data-key="base">
             {__block__}
+            {{if \app\service\PartnerAccessService::Enabled()}}
+                <div class="am-padding-sm">
+                    <strong>银行转账回单</strong>
+                    {{if !empty($yian_receipt_exists)}}
+                        <a class="am-btn am-btn-primary am-btn-xs" href="{{:MyUrl('admin/order/detail',['id'=>$data['id'],'yian_receipt_download'=>1])}}">下载回单</a>
+                        <p>回单仅供核对，必须确认银行实际到账后再执行订单收款。</p>
+                    {{else /}}<p>尚未提交回单</p>{{/if}}
+                </div>
+            {{/if}}
         </div>
 
         <!-- 订单商品 -->

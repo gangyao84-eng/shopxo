@@ -5,3 +5,5 @@ runtime
 config/database.php
 app/install/config/database.php
 *.log
+
+private/
