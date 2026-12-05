@@ -42,6 +42,30 @@ final class PartnerAccessService
             && (int)($payment['is_open_user'] ?? 0) === 1;
     }
 
+    /**
+     * Product documents: extract only explicit HTTPS links from admin-maintained
+     * use-guide HTML. Never proxy arbitrary URLs or render supplied HTML here.
+     */
+    public static function DocumentLinks($html): array
+    {
+        if (!is_string($html) || $html === '' || strlen($html) > 262144) return [];
+        $dom = new \DOMDocument();
+        if (!@$dom->loadHTML('<?xml encoding="UTF-8">'. $html, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING)) return [];
+        $links = [];
+        foreach ($dom->getElementsByTagName('a') as $anchor) {
+            $url = trim($anchor->getAttribute('href'));
+            if (strlen($url) > 2048 || preg_match('/[\x00-\x20\x7f]/', $url)) continue;
+            $parts = parse_url($url);
+            if (!$parts || strtolower($parts['scheme'] ?? '') !== 'https' || empty($parts['host'])
+                || isset($parts['user']) || isset($parts['pass']) || !filter_var($url, FILTER_VALIDATE_URL)) continue;
+            if (isset($links[$url])) continue;
+            $label = trim($anchor->textContent);
+            $links[$url] = ['url'=>$url, 'label'=>$label === '' ? '查看产品资料' : mb_substr($label,0,80)];
+            if (count($links) >= 20) break;
+        }
+        return array_values($links);
+    }
+
     public static function IsPublicAction(string $controller, string $action): bool
     {
         if (strtolower($controller) === 'agreement' && strtolower($action) === 'index') return true;

@@ -35,4 +35,7 @@ foreach (['payment'=>'ChargePayment','is_enable'=>0,'is_open_user'=>0] as $key=>
     $bad = $payment; $bad[$key] = $value;
     if (Policy::IsTransferPayment($bad)) throw new RuntimeException('invalid payment '.$key);
 }
+$docs = Policy::DocumentLinks('<a href="https://example.com/manual.pdf">技术说明书</a><a href="javascript:alert(1)">bad</a><a href="http://example.com/x">bad</a><a href="https://user@example.com/x">bad</a><a href="https://example.com/manual.pdf">duplicate</a>');
+if (count($docs) !== 1 || $docs[0]['label'] !== '技术说明书') throw new RuntimeException('document links');
+if (Policy::DocumentLinks(null) !== []) throw new RuntimeException('empty documents');
 echo "Partner policy cases passed\n";

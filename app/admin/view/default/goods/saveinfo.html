@@ -551,6 +551,9 @@
                         {{/if}}
                         <div class="am-form-group">
                             <label>{{$goods_admin_nav_list.use_guide.name}}</label>
+                            {{if \app\service\PartnerAccessService::Enabled()}}
+                            <p class="am-text-sm am-color-grey">服务商产品资料：在此插入产品彩页、技术规格书或说明书的 HTTPS 链接（链接文字作为资料名称）。不要填写含密钥或私密文件的公开链接。</p>
+                            {{/if}}
                             <textarea id="goods-use-guide-container" name="use_guide" data-i18n="1" data-i18n-type="editor">{{if !empty($data['use_guide'])}}{{$data.use_guide|raw}}{{/if}}</textarea>
                         </div>
                     </div>
