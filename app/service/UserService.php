@@ -2398,6 +2398,11 @@ class UserService
             'address',
             'mobile',
         ];
+        if(PartnerAccessService::Enabled())
+        {
+            // Approved company/contact fields must be changed by an administrator.
+            $fields = array_values(array_diff($fields, ['nickname','province','city','county','address','mobile']));
+        }
         $data = [];
         foreach($fields as $k)
         {

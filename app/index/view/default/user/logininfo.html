@@ -18,6 +18,9 @@
         {{/if}}
         <div class="am-container">
             <div class="am-hide-sm-only am-u-md-6 am-u-lg-8 am-vertical-align am-text-center user-left-container">
+                {{if \app\service\PartnerAccessService::Enabled()}}
+                <div class="yian-login-intro"><span>YIAN PARTNER PORTAL</span><h1>翌安智能</h1><h2>智慧校园 · 服务商订购平台</h2><p>产品选购 / 项目订货 / 订单查询</p><p>企业注册并审核通过后，即可查看产品与订购价格。</p></div>
+                {{/if}}
                 {{if !empty($user_login_left_data['images']) and !empty($user_login_left_data['url'])}}
                     <a href="{{$user_login_left_data.url}}" target="_blank" rel="noopener noreferrer"></a>
                 {{/if}}
@@ -39,6 +42,9 @@
                     {{/if}}
                 </div>
                 <div class="am-radius-lg am-background-white">
+                    {{if \app\service\PartnerAccessService::Enabled()}}
+                    <div class="yian-login-heading"><strong>服务商登录</strong><p>尚无账号？<a href="{{:MyUrl('index/user/reginfo')}}">申请成为服务商</a></p></div>
+                    {{/if}}
                     {{if count($home_user_login_type) gt 0}}
                         {{:ModuleInclude('user/login_content')}}
                     {{else /}}

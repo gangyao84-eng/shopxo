@@ -1,0 +1,25 @@
+name: Yian partner policy checks
+on:
+  push:
+    branches: ['feature/yian-partner-v1', 'master']
+  pull_request:
+    branches: ['master']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  php-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP version
+        run: php -v
+      - name: Lint changed PHP
+        run: |
+          php -l app/service/PartnerAccessService.php
+          php -l app/service/UserService.php
+          php -l app/index/controller/Common.php
+          php -l app/api/controller/Common.php
+          php -l tests/partner_access_policy.php
+      - name: Policy tests
+        run: php tests/partner_access_policy.php

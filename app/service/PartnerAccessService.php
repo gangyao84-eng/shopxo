@@ -60,7 +60,7 @@ final class PartnerAccessService
             return;
         }
         $message = $hasUser ? '服务商账号未审核或已停用，请联系管理员。' : '请先注册并登录服务商账号。';
-        if ($api || (function_exists('IsAjax') && IsAjax())) {
+        if ($api || strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest') {
             header('Content-Type: application/json; charset=utf-8');
             http_response_code($hasUser ? 403 : 401);
             exit(json_encode(DataReturn($message, $hasUser ? -110 : -400), JSON_UNESCAPED_UNICODE));

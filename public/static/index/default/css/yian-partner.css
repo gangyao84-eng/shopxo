@@ -1,0 +1,16 @@
+/* Yian partner storefront; loaded only when partner mode is enabled. */
+.yian-home-shortcuts{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px;margin-bottom:12px;padding:14px 20px;background:#174a86;color:#fff;border-radius:8px;flex-wrap:wrap}
+.yian-home-shortcuts strong{display:block;font-size:20px;line-height:1.5}
+.yian-home-shortcuts span{display:block;color:#dce9f8;font-size:13px}
+.yian-home-shortcuts nav{display:flex;gap:10px;flex-wrap:wrap}
+.yian-home-shortcuts nav a{color:#fff;border:1px solid #8db3df;border-radius:5px;padding:8px 13px;text-decoration:none}
+.yian-home-shortcuts nav a:hover,.yian-home-shortcuts nav a:focus-visible{background:#fff;color:#174a86}
+.yian-login-intro{position:relative;z-index:1;display:inline-block;text-align:left;padding:32px;color:#fff;background:#174a86;border-radius:12px;max-width:90%;pointer-events:none}
+.yian-login-intro span{font-size:12px;letter-spacing:2px;color:#dce9f8}
+.yian-login-intro h1{font-size:42px;margin:12px 0 0}
+.yian-login-intro h2{font-size:24px;margin:6px 0 18px}
+.yian-login-intro p{font-size:14px;margin:8px 0}
+.yian-login-heading{padding:24px 24px 0;color:#174a86}
+.yian-login-heading strong{font-size:22px}
+.yian-login-heading p{font-size:14px;color:#52647a;margin:8px 0}
+@media(max-width:640px){.yian-home-shortcuts{margin:8px;padding:12px}.yian-home-shortcuts strong{font-size:17px}.yian-home-shortcuts nav a{font-size:13px;padding:6px 9px}}

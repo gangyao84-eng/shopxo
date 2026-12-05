@@ -120,6 +120,9 @@
         <link rel="stylesheet" type="text/css" href="{{$public_host}}static/{{$static_path_data.page_css}}?v={{$static_cache_version}}" />
     {{/if}}
 
+    {{if \app\service\PartnerAccessService::Enabled()}}
+        <link rel="stylesheet" href="{{$public_host}}static/index/default/css/yian-partner.css?v=3" />
+    {{/if}}
     <!-- css钩子 -->
     {{if !empty($plugins_css_data) and is_array($plugins_css_data)}}
         {{foreach $plugins_css_data as $hook}}
