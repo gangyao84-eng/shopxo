@@ -1549,7 +1549,7 @@ class UserService
             return DataReturn(MyLang('common_service.user.login_verify_auto_register_close_tips'), -3);
         }
 
-        $common_register_is_enable_audit = MyC('common_register_is_enable_audit', 0);
+        $common_register_is_enable_audit = \app\service\PartnerAccessService::Enabled() ? 1 : MyC('common_register_is_enable_audit', 0);
         $salt = GetNumberCode(6);
         $data = [
             'upd_time'  => time(),
@@ -1651,7 +1651,7 @@ class UserService
         }
 
         // 是否需要审核
-        $common_register_is_enable_audit = MyC('common_register_is_enable_audit', 0);
+        $common_register_is_enable_audit = \app\service\PartnerAccessService::Enabled() ? 1 : MyC('common_register_is_enable_audit', 0);
 
         // 用户数据
         $salt = GetNumberCode(6);
@@ -2617,7 +2617,7 @@ class UserService
         if($is_insert_user)
         {
             // 是否需要审核
-            $common_register_is_enable_audit = MyC('common_register_is_enable_audit', 0);
+            $common_register_is_enable_audit = \app\service\PartnerAccessService::Enabled() ? 1 : MyC('common_register_is_enable_audit', 0);
             $data['status'] = ($common_register_is_enable_audit == 1) ? 3 : 0;
 
             // 添加用户
@@ -3267,7 +3267,7 @@ class UserService
         {
             // 如果用户不存在则新增用户状态字段
             // 是否需要审核
-            $common_register_is_enable_audit = MyC('common_register_is_enable_audit', 0);
+            $common_register_is_enable_audit = \app\service\PartnerAccessService::Enabled() ? 1 : MyC('common_register_is_enable_audit', 0);
             $data['status'] = ($common_register_is_enable_audit == 1) ? 3 : 0;
 
             // 新增用户

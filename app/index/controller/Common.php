@@ -134,6 +134,7 @@ class Common extends BaseController
 
         // 公共数据初始化
         $this->CommonInit();
+        \app\service\PartnerAccessService::Enforce($this->user, RequestController(), RequestAction(), false);
 
         // 菜单
         $this->NavInit();
