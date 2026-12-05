@@ -1090,6 +1090,19 @@ class NavigationService
             ],
         ];
 
+        if(PartnerAccessService::Enabled())
+        {
+            unset($data['property']);
+            $data['center']['name'] = '服务商中心';
+            $data['business']['name'] = '订货管理';
+            $data['base']['name'] = '账号与收货资料';
+            foreach(['business','base'] as $group) {
+                $data[$group]['item'] = array_values(array_filter($data[$group]['item'], static function($item) {
+                    return !array_intersect($item['contains'] ?? [], ['indexusergoodscommentsindex','indexforminputdataindex','indexusergoodsbrowseindex']);
+                }));
+            }
+        }
+
         // 用户中心左侧菜单钩子
         $hook_name = 'plugins_service_users_center_left_menu_handle';
         MyEventTrigger($hook_name, [
@@ -1231,6 +1244,10 @@ class NavigationService
                 'url'       => MyUrl('index/userintegral/index'),
             ],
         ];
+
+        if(PartnerAccessService::Enabled()) {
+            $data = array_slice($data,0,2);
+        }
 
         // 用户中心基础信息中mini导航
         $hook_name = 'plugins_service_user_center_mini_navigation_handle';

@@ -153,6 +153,26 @@ class CashPayment
      */
     public function Pay($params = [])
     {
+        if(\app\service\PartnerAccessService::Enabled())
+        {
+            $content = trim((string)($this->config['content'] ?? ''));
+            if((int)($this->config['is_custom_pay'] ?? 0) !== 1 || $content === '')
+            {
+                return DataReturn('尚未配置对公收款信息，请联系管理员。', -1);
+            }
+            $esc = static function($value) { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); };
+            $html = '<h2>对公转账</h2><p>请按以下信息汇款，财务核实实际到账后确认订单。</p>'
+                .'<pre style="white-space:pre-wrap">'.$esc($content).'</pre>'
+                .'<p>金额：'.$esc(ResourcesService::CurrencyDataSymbol()).$esc($params['total_price'] ?? '').'</p>'
+                .'<p>汇款备注：'.$esc($params['order_no'] ?? '').'</p>'
+                .'<p>'.$esc($this->config['tips'] ?? '').'</p>'
+                .'<p>请保留银行回单，并通过公司指定渠道提交。提交回单不代表到账。</p>';
+            if(APPLICATION == 'app') return DataReturn('success', -6666, $html);
+            header('Cache-Control: private, no-store');
+            header('Content-Type: text/html; charset=utf-8');
+            exit('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>对公转账</title><body style="font:16px sans-serif;max-width:720px;margin:40px auto;padding:20px">'.$html.'<a href="'.$esc(MyUrl('index/order/index')).'">返回我的订单</a></body></html>');
+        }
+
         // 是否开启了自定义支付信息
         if(!empty($this->config) && isset($this->config['is_custom_pay']) && $this->config['is_custom_pay'] == 1)
         {
@@ -322,6 +342,10 @@ class CashPayment
      */
     public function Respond($params = [])
     {
+        if(\app\service\PartnerAccessService::Enabled())
+        {
+            return DataReturn('对公转账须由财务人工确认，不接受客户支付回调。', -1);
+        }
         return DataReturn('success', 0, $params);
     }
 }

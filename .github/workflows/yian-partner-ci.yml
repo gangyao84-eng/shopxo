@@ -1,0 +1,70 @@
+name: Yian partner policy checks
+on:
+  push:
+    branches: ['feature/yian-partner-v1', 'master']
+  pull_request:
+    branches: ['master']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  php-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP version
+        run: php -v
+      - name: Lint changed PHP
+        run: |
+          php -l app/service/PartnerAccessService.php
+          php -l app/service/UserService.php
+          php -l app/index/controller/Common.php
+          php -l app/api/controller/Common.php
+          php -l app/service/PaymentService.php
+          php -l app/service/BuyService.php
+          php -l app/service/OrderService.php
+          php -l extend/payment/CashPayment.php
+          php -l app/service/NavigationService.php
+          php -l app/admin/controller/Index.php
+          php -l app/service/PartnerReceiptService.php
+          php -l app/index/controller/Order.php
+          php -l app/admin/controller/Order.php
+          php -l tests/partner_receipt_policy.php
+          php -l tests/partner_access_policy.php
+      - name: Policy tests
+        run: php tests/partner_access_policy.php
+      - name: Receipt tests
+        run: php tests/partner_receipt_policy.php
+  docker-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start disposable test stack
+        env:
+          YIAN_DB_PASSWORD: TestOnlyDbPassword123
+          YIAN_DB_ROOT_PASSWORD: TestOnlyRootPassword456
+        run: |
+          docker compose -f compose.yian.yaml config --quiet
+          docker compose -f compose.yian.yaml up -d --build --wait
+      - name: Check installer and private path denial
+        run: |
+          curl --retry 12 --retry-connrefused --retry-delay 3 -fsS http://127.0.0.1:8080/install.php -o /tmp/yian-install.html
+          test -s /tmp/yian-install.html
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/private/yian-receipts/test.receipt)" = 403
+          docker compose -f compose.yian.yaml exec -T web php -m | grep -i pdo_mysql
+        env:
+          YIAN_DB_PASSWORD: TestOnlyDbPassword123
+          YIAN_DB_ROOT_PASSWORD: TestOnlyRootPassword456
+      - name: Logs
+        if: failure()
+        env:
+          YIAN_DB_PASSWORD: TestOnlyDbPassword123
+          YIAN_DB_ROOT_PASSWORD: TestOnlyRootPassword456
+        run: docker compose -f compose.yian.yaml logs --tail 150
+      - name: Cleanup
+        if: always()
+        env:
+          YIAN_DB_PASSWORD: TestOnlyDbPassword123
+          YIAN_DB_ROOT_PASSWORD: TestOnlyRootPassword456
+        run: docker compose -f compose.yian.yaml down -v

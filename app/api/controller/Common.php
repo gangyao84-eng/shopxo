@@ -86,11 +86,10 @@ class Common extends BaseController
         // 网站状态
         $this->SiteStstusCheck();
 
-        // 动态表格初始化
+        // Authenticate before dynamic form queries.
+        $this->CommonInit();
+        \app\service\PartnerAccessService::Enforce($this->user, RequestController(), RequestAction(), true);
         $this->FormTableInit();
-
-		// 公共数据初始化
-		$this->CommonInit();
     }
 
     /**

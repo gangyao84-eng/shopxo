@@ -1544,12 +1544,12 @@ class UserService
      */
     private static function LoginVerifyAutoRegister($params = [])
     {
-        if(MyC('home_user_login_verify_auto_register', 0, true) != 1)
+        if(PartnerAccessService::Enabled() || MyC('home_user_login_verify_auto_register', 0, true) != 1)
         {
             return DataReturn(MyLang('common_service.user.login_verify_auto_register_close_tips'), -3);
         }
 
-        $common_register_is_enable_audit = MyC('common_register_is_enable_audit', 0);
+        $common_register_is_enable_audit = \app\service\PartnerAccessService::Enabled() ? 1 : MyC('common_register_is_enable_audit', 0);
         $salt = GetNumberCode(6);
         $data = [
             'upd_time'  => time(),
@@ -1651,7 +1651,7 @@ class UserService
         }
 
         // 是否需要审核
-        $common_register_is_enable_audit = MyC('common_register_is_enable_audit', 0);
+        $common_register_is_enable_audit = \app\service\PartnerAccessService::Enabled() ? 1 : MyC('common_register_is_enable_audit', 0);
 
         // 用户数据
         $salt = GetNumberCode(6);
@@ -1710,6 +1710,22 @@ class UserService
             if(!$obj->CheckCorrect($params['verify']))
             {
                 return DataReturn(MyLang('verify_code_error_tips'), -11);
+            }
+        }
+
+        // Partner onboarding: reuse existing profile columns, without schema migration.
+        if(PartnerAccessService::Enabled())
+        {
+            $profile = PartnerAccessService::RegistrationProfile($params);
+            if($profile === null)
+            {
+                return DataReturn('请填写企业名称、联系人、联系电话和所在地区（请使用普通文字）。', -1);
+            }
+            $data = array_merge($data, $profile);
+            // Prevent UserBaseHandle from overriding the reviewed registration values.
+            foreach(['nickname', 'province', 'city', 'county', 'avatar', 'gender'] as $key)
+            {
+                unset($params[$key]);
             }
         }
 
@@ -2382,6 +2398,11 @@ class UserService
             'address',
             'mobile',
         ];
+        if(PartnerAccessService::Enabled())
+        {
+            // Approved company/contact fields must be changed by an administrator.
+            $fields = array_values(array_diff($fields, ['nickname','province','city','county','address','mobile']));
+        }
         $data = [];
         foreach($fields as $k)
         {
@@ -2617,7 +2638,7 @@ class UserService
         if($is_insert_user)
         {
             // 是否需要审核
-            $common_register_is_enable_audit = MyC('common_register_is_enable_audit', 0);
+            $common_register_is_enable_audit = \app\service\PartnerAccessService::Enabled() ? 1 : MyC('common_register_is_enable_audit', 0);
             $data['status'] = ($common_register_is_enable_audit == 1) ? 3 : 0;
 
             // 添加用户
@@ -3267,7 +3288,7 @@ class UserService
         {
             // 如果用户不存在则新增用户状态字段
             // 是否需要审核
-            $common_register_is_enable_audit = MyC('common_register_is_enable_audit', 0);
+            $common_register_is_enable_audit = \app\service\PartnerAccessService::Enabled() ? 1 : MyC('common_register_is_enable_audit', 0);
             $data['status'] = ($common_register_is_enable_audit == 1) ? 3 : 0;
 
             // 新增用户

@@ -95,6 +95,23 @@ class Index extends Common
 		];
 		$assign['data'] = $data;
 
+        if(\app\service\PartnerAccessService::Enabled())
+        {
+            $cards = [];
+            if(AdminIsPower('user','index')) {
+                $cards[] = ['name'=>'待审核服务商','count'=>\think\facade\Db::name('User')->where(['status'=>3,'is_delete_time'=>0,'is_logout_time'=>0])->count(),'url'=>MyUrl('admin/user/index')];
+            }
+            if(AdminIsPower('order','index')) {
+                foreach([1=>'待付款订单',2=>'待发货订单'] as $status=>$label) {
+                    $cards[] = ['name'=>$label,'count'=>\think\facade\Db::name('Order')->where(['status'=>$status,'is_delete_time'=>0])->count(),'url'=>MyUrl('admin/order/index')];
+                }
+            }
+            if(AdminIsPower('goods','index')) {
+                $cards[] = ['name'=>'在售产品','count'=>\think\facade\Db::name('Goods')->where(['is_shelves'=>1,'is_delete_time'=>0])->count(),'url'=>MyUrl('admin/goods/index')];
+            }
+            $assign['yian_cards'] = $cards;
+        }
+
         // 常用功能
         $assign['shortcut_menu_data'] = ShortcutMenuService::ShortcutMenuList(['admin'=>$this->admin]);
 

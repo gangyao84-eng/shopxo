@@ -13,6 +13,18 @@
 <!-- header nav -->
 {{:ModuleInclude('public/header_nav')}}
 
+{{if \app\service\PartnerAccessService::Enabled()}}
+<div class="am-container yian-home-shortcuts">
+    <div><strong>翌安智能 · 服务商订购平台</strong><span>智慧校园产品采购与订单服务</span></div>
+    <nav aria-label="订购快捷入口">
+        <a href="{{:MyUrl('index/search/index')}}">全部产品</a>
+        <a href="{{:MyUrl('index/cart/index')}}">购物车</a>
+        <a href="{{:MyUrl('index/order/index')}}">我的订单</a>
+        <a href="{{:MyUrl('index/user/index')}}">服务商中心</a>
+    </nav>
+</div>
+{{/if}}
+
 <!-- goods category -->
 {{:ModuleInclude('public/goods_category')}}
 

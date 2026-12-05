@@ -779,16 +779,16 @@ class BuyService
         if(!empty($params['payment_id']))
         {
             $payment = PaymentService::PaymentData(['where'=>['id'=>intval($params['payment_id'])]]);
-            if(empty($payment))
+            if(empty($payment) || (PartnerAccessService::Enabled() && !PartnerAccessService::IsTransferPayment($payment)))
             {
-                return DataReturn(MyLang('payment_method_error_tips'), -1);
+                return DataReturn('请选择已启用的对公转账方式。', -1);
             }
             $payment_id = $payment['id'];
             $is_under_line = in_array($payment['payment'], MyConfig('shopxo.under_line_list')) ? 1 : 0;
 
             // 线下支付订单是否直接成功
             // 是否开启线下订单正常进入流程
-            if($common_order_is_booking != 1 && $is_under_line == 1 && MyC('common_is_under_line_order_normal') == 1)
+            if(!PartnerAccessService::Enabled() && $common_order_is_booking != 1 && $is_under_line == 1 && MyC('common_is_under_line_order_normal') == 1)
             {
                 $order_status = 2;
             }

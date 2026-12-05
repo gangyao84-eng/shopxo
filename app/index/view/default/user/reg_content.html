@@ -15,6 +15,13 @@
             <div data-tab-panel-0 class="am-tab-panel am-active">
                 <!-- form start -->
                 <form class="am-form form-validation-username" method="post" action="{{:MyUrl('index/user/reg')}}" request-type="ajax-fun" request-value="RegisterSuccessBack">
+                    {{if \app\service\PartnerAccessService::Enabled()}}
+                        <div class="am-alert am-alert-secondary">服务商注册需人工审核，通过后方可订货。</div>
+                        <div class="am-form-group"><label>企业名称</label><input name="partner_company" type="text" maxlength="30" required /></div>
+                        <div class="am-form-group"><label>联系人</label><input name="partner_contact" type="text" maxlength="30" required /></div>
+                        <div class="am-form-group"><label>联系电话</label><input name="partner_phone" type="tel" maxlength="25" required /></div>
+                        <div class="am-form-group"><label>所在地区</label><input name="partner_region" type="text" maxlength="30" required /></div>
+                    {{/if}}
                     <div class="am-form-group am-form-group-refreshing am-form-input-material">
                         <input type="text" name="accounts" class="am-radius am-form-field" pattern="{{:MyConst('common_regex_username')}}" data-validation-message="{{:MyLang('user.form_item_username_message')}}" autocomplete="off" data-is-clearout="0" required />
                         <span class="am-material-bar"></span>
@@ -67,6 +74,13 @@
             <div data-tab-panel-1 class="am-tab-panel {{if !in_array('username', $home_user_reg_type)}}am-active{{/if}}">
                 <!-- form start -->
                 <form class="am-form form-validation-sms" method="post" action="{{:MyUrl('index/user/reg')}}" request-type="ajax-fun" request-value="RegisterSuccessBack">
+                    {{if \app\service\PartnerAccessService::Enabled()}}
+                        <div class="am-alert am-alert-secondary">服务商注册需人工审核，通过后方可订货。</div>
+                        <div class="am-form-group"><label>企业名称</label><input name="partner_company" type="text" maxlength="30" required /></div>
+                        <div class="am-form-group"><label>联系人</label><input name="partner_contact" type="text" maxlength="30" required /></div>
+                        <div class="am-form-group"><label>联系电话</label><input name="partner_phone" type="tel" maxlength="25" required /></div>
+                        <div class="am-form-group"><label>所在地区</label><input name="partner_region" type="text" maxlength="30" required /></div>
+                    {{/if}}
                     <div class="am-form-group am-form-group-refreshing am-form-input-material">
                         <input type="text" name="accounts" class="am-radius am-form-field" pattern="{{:MyConst('common_regex_mobile')}}" data-validation-message="{{:MyLang('user.form_item_mobile_message')}}" autocomplete="off" data-is-clearout="0" required />
                         <span class="am-material-bar"></span>
@@ -114,6 +128,13 @@
             <div data-tab-panel-2 class="am-tab-panel {{if !in_array('username', $home_user_reg_type) and !in_array('sms', $home_user_reg_type)}}am-active{{/if}}">
                 <!-- form start -->
                 <form class="am-form form-validation-email" method="post" action="{{:MyUrl('index/user/reg')}}" request-type="ajax-fun" request-value="RegisterSuccessBack">
+                    {{if \app\service\PartnerAccessService::Enabled()}}
+                        <div class="am-alert am-alert-secondary">服务商注册需人工审核，通过后方可订货。</div>
+                        <div class="am-form-group"><label>企业名称</label><input name="partner_company" type="text" maxlength="30" required /></div>
+                        <div class="am-form-group"><label>联系人</label><input name="partner_contact" type="text" maxlength="30" required /></div>
+                        <div class="am-form-group"><label>联系电话</label><input name="partner_phone" type="tel" maxlength="25" required /></div>
+                        <div class="am-form-group"><label>所在地区</label><input name="partner_region" type="text" maxlength="30" required /></div>
+                    {{/if}}
                     <div class="am-form-group am-form-group-refreshing am-form-input-material">
                         <input type="email" name="accounts" class="am-radius am-form-field" data-validation-message="{{:MyLang('user.form_item_email_message')}}" autocomplete="off" data-is-clearout="0" required />
                         <span class="am-material-bar"></span>

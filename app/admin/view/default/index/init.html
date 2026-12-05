@@ -3,7 +3,29 @@
 <!-- right content start  -->
 <div class="content-right" data-url="{{:MyUrl('admin/index/stats')}}" data-is-stats="{{if isset($is_stats) and $is_stats eq true}}1{{else /}}0{{/if}}">
 	<div class="content bg-transparent am-padding-0">
-		<!-- 顶部钩子 -->
+		{{if \app\service\PartnerAccessService::Enabled()}}
+        <section class="block-container am-margin-bottom" style="padding:20px">
+            <h2 style="color:#174a86">翌安智能 · 订货工作台</h2>
+            <p>企业审核、商品上架、订单收款与发货</p>
+            {{if !empty($yian_cards)}}
+            <div class="am-g">
+                {{foreach $yian_cards as $card}}
+                <div class="am-u-sm-6 am-u-md-3 am-u-end am-padding-sm">
+                    <a href="{{$card.url}}" class="am-block am-padding-sm am-radius" style="border:1px solid #dbe4ef">
+                        <span>{{$card.name}}</span><strong class="am-block am-text-xl">{{$card.count}}</strong>
+                    </a>
+                </div>
+                {{/foreach}}
+            </div>
+            {{/if}}
+            <div class="am-margin-top">
+                {{if AdminIsPower('goodscategory','index')}}<a class="am-btn am-btn-default am-btn-sm" href="{{:MyUrl('admin/goodscategory/index')}}">产品分类</a>{{/if}}
+                {{if AdminIsPower('payment','index')}}<a class="am-btn am-btn-default am-btn-sm" href="{{:MyUrl('admin/payment/index')}}">收款配置</a>{{/if}}
+                {{if AdminIsPower('article','index')}}<a class="am-btn am-btn-default am-btn-sm" href="{{:MyUrl('admin/article/index')}}">公告管理</a>{{/if}}
+            </div>
+        </section>
+        {{/if}}
+        <!-- 顶部钩子 -->
 		{{if isset($shopxo_is_develop) and $shopxo_is_develop eq true}}
 		    <div class="plugins-tag">
 		        <span>plugins_admin_view_index_init_top</span>

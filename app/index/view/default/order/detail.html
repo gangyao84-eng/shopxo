@@ -36,6 +36,28 @@
             <!-- 用户订单详情内顶部-结束 -->
 
             <h1 class="am-text-xl am-font-weight">{{:MyLang('order.detail_base_nav_title')}}</h1>
+            {{if \app\service\PartnerAccessService::Enabled()}}
+                <section class="am-panel am-panel-default am-margin-top">
+                    <div class="am-panel-hd">银行转账回单</div>
+                    <div class="am-panel-bd">
+                        {{if !empty($yian_receipt_exists)}}
+                            <p>已提交回单，请等待财务核对实际到账。</p>
+                            <a href="{{:MyUrl('index/order/detail',['id'=>$data['id'],'yian_receipt_download'=>1])}}">下载已提交回单</a>
+                        {{/if}}
+                        {{if !empty($yian_receipt_allowed)}}
+                            <form method="post" enctype="multipart/form-data" action="{{:MyUrl('index/order/detail',['id'=>$data['id']])}}">
+                                <input type="hidden" name="yian_receipt_upload" value="1" />
+                                <input type="hidden" name="yian_receipt_token" value="{{$yian_receipt_token}}" />
+                                <input type="file" name="yian_receipt" accept=".pdf,.jpg,.jpeg,.png" required />
+                                <p class="am-text-xs">限5MB，待付款时最多提交5次。新回单替代当前版本，历史版本保留。上传不代表付款成功。</p>
+                                <button class="am-btn am-btn-primary am-radius" type="submit">提交转账回单</button>
+                            </form>
+                        {{elseif empty($yian_receipt_exists) /}}
+                            <p>当前订单状态不支持上传回单。</p>
+                        {{/if}}
+                    </div>
+                </section>
+            {{/if}}
             <!-- 用户订单详情状态环节顶部-开始 -->
             {{if isset($shopxo_is_develop) and $shopxo_is_develop eq true}}
                 <div class="plugins-tag">
